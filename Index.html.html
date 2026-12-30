@@ -1,0 +1,1222 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบสมัครทุนการศึกษา โรงเรียนศรีสวัสดิ์วิทยาคารจังหวัดน่าน</title>
+    <!-- ฟอนต์ภาษาไทย Sarabun -->
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- ไลบรารีสำหรับ Export Excel (.xlsx) -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <style>
+        :root {
+            --primary: #1e3a8a;
+            --primary-light: #3b82f6;
+            --accent: #d97706;
+            --bg: #f1f5f9;
+            --card: #ffffff;
+            --text: #1e293b;
+            --muted: #64748b;
+            --border: #cbd5e1;
+            --success: #15803d;
+            --danger: #b91c1c;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Sarabun', sans-serif;
+        }
+
+        body {
+            margin: 0;
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--primary) 0%, #1d4ed8 100%);
+            color: white;
+            padding: 2rem 1rem;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            border-bottom: 5px solid var(--accent);
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+
+        header p {
+            margin: 0.5rem 0 0;
+            font-size: 1.05rem;
+            opacity: 0.9;
+        }
+
+        .container {
+            max-width: 1150px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 0.9rem;
+            font-size: 1rem;
+            font-weight: 600;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            background-color: #e2e8f0;
+            color: var(--text);
+            transition: all 0.2s;
+        }
+
+        .tab-btn.active {
+            background-color: var(--primary);
+            color: white;
+            box-shadow: 0 4px 10px rgba(30, 58, 138, 0.25);
+        }
+
+        .card {
+            background: var(--card);
+            border-radius: 12px;
+            padding: 2rem;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            display: none;
+        }
+
+        .card.active {
+            display: block;
+        }
+
+        .form-section-title {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: var(--primary);
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 0.5rem;
+            margin: 1.8rem 0 1rem;
+        }
+
+        .form-section-title:first-child {
+            margin-top: 0;
+        }
+
+        .sub-section-title {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #1e40af;
+            margin: 1rem 0 0.6rem;
+            padding: 0.35rem 0.7rem;
+            background-color: #eff6ff;
+            border-left: 4px solid var(--primary);
+            border-radius: 4px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            margin-bottom: 0.6rem;
+        }
+
+        .form-group.full {
+            grid-column: 1 / -1;
+        }
+
+        label {
+            font-weight: 600;
+            font-size: 0.95rem;
+            margin-bottom: 0.35rem;
+            color: #334155;
+        }
+
+        label span.req {
+            color: var(--danger);
+        }
+
+        input, select, textarea {
+            padding: 0.7rem 0.8rem;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border 0.2s;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary-light);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+        }
+
+        .upload-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 1.2rem;
+            margin-top: 0.5rem;
+        }
+
+        .upload-box {
+            border: 2px dashed #94a3b8;
+            border-radius: 10px;
+            padding: 1.2rem;
+            text-align: center;
+            background: #f8fafc;
+            transition: border-color 0.2s;
+        }
+
+        .upload-box:hover {
+            border-color: var(--primary-light);
+        }
+
+        .upload-box input[type="file"] {
+            margin-top: 0.5rem;
+            width: 100%;
+            font-size: 0.9rem;
+            background: white;
+        }
+
+        .img-preview {
+            margin-top: 0.8rem;
+            max-width: 100%;
+            max-height: 200px;
+            border-radius: 8px;
+            object-fit: cover;
+            display: none;
+            border: 1px solid var(--border);
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .thumb {
+            width: 48px;
+            height: 48px;
+            object-fit: cover;
+            border-radius: 6px;
+            cursor: pointer;
+            border: 1px solid var(--border);
+            transition: transform 0.15s;
+        }
+
+        .thumb:hover {
+            transform: scale(1.1);
+        }
+
+        .status-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 0.6rem;
+            background: #f8fafc;
+            padding: 1rem;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+        }
+
+        .status-option {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 500;
+            cursor: pointer;
+            padding: 0.35rem 0.5rem;
+            border-radius: 6px;
+        }
+
+        .status-option:hover {
+            background: #e2e8f0;
+        }
+
+        .status-option input[type="radio"] {
+            width: 18px;
+            height: 18px;
+            margin: 0;
+            cursor: pointer;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.4rem;
+            padding: 0.7rem 1.2rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: opacity 0.2s, transform 0.1s;
+            white-space: nowrap;
+        }
+
+        .btn:hover { opacity: 0.92; }
+        .btn:active { transform: scale(0.98); }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+            width: 100%;
+            font-size: 1.1rem;
+            padding: 0.9rem;
+            margin-top: 1.2rem;
+        }
+
+        .btn-excel {
+            background-color: var(--success);
+            color: white;
+        }
+
+        .btn-print {
+            background-color: #0284c7;
+            color: white;
+            padding: 0.4rem 0.75rem;
+            font-size: 0.85rem;
+        }
+
+        .btn-secondary {
+            background-color: #64748b;
+            color: white;
+        }
+
+        .btn-danger {
+            background-color: var(--danger);
+            color: white;
+            padding: 0.4rem 0.75rem;
+            font-size: 0.85rem;
+        }
+
+        .alert {
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            font-weight: 500;
+            display: none;
+        }
+
+        .alert-success {
+            background-color: #dcfce7;
+            color: #166534;
+            border: 1px solid #86efac;
+        }
+
+        .login-box {
+            max-width: 400px;
+            margin: 2rem auto;
+            text-align: center;
+            padding: 2rem;
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+        }
+
+        .login-box .lock-icon { font-size: 3rem; margin-bottom: 0.5rem; }
+        .login-box h2 { margin: 0 0 0.5rem; color: var(--primary); font-size: 1.4rem; }
+        .login-box p { color: var(--muted); font-size: 0.95rem; margin-bottom: 1.5rem; }
+
+        .login-error {
+            color: var(--danger);
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-top: 0.5rem;
+            display: none;
+        }
+
+        .toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.2rem;
+        }
+
+        .search-box {
+            display: flex;
+            gap: 0.5rem;
+            flex: 1;
+            min-width: 240px;
+        }
+
+        .search-box input { flex: 1; }
+
+        .table-wrapper {
+            overflow-x: auto;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 1180px;
+            font-size: 0.9rem;
+        }
+
+        th, td {
+            padding: 0.65rem 0.8rem;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+            vertical-align: middle;
+        }
+
+        th {
+            background-color: #f8fafc;
+            color: var(--primary);
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        tr:hover { background-color: #f1f5f9; }
+        .empty-state { text-align: center; padding: 2.5rem; color: var(--muted); }
+
+        .stats-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.2rem;
+            flex-wrap: wrap;
+        }
+
+        .stat-box {
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            border-radius: 8px;
+            padding: 0.75rem 1.2rem;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        footer {
+            text-align: center;
+            padding: 1.5rem;
+            color: var(--muted);
+            font-size: 0.9rem;
+        }
+
+        /* Modal ดูรูปขนาดใหญ่ */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 999;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+
+        .modal img {
+            max-width: 90%;
+            max-height: 85vh;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 20px;
+            right: 28px;
+            color: white;
+            font-size: 2.2rem;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        /* Modal แสดงใบสมัครขนาด A4 */
+        .print-modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(15, 23, 42, 0.85);
+            overflow-y: auto;
+            padding: 20px 10px;
+        }
+
+        .print-toolbar {
+            max-width: 210mm;
+            margin: 0 auto 12px;
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        .a4-paper {
+            background: white;
+            color: #000;
+            width: 210mm;
+            min-height: 297mm;
+            margin: 0 auto;
+            padding: 12mm 16mm;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+            font-size: 12.5pt;
+            line-height: 1.45;
+            position: relative;
+        }
+
+        .app-header {
+            position: relative;
+            text-align: center;
+            border-bottom: 2px solid #000;
+            padding-bottom: 8px;
+            margin-bottom: 12px;
+            min-height: 105px;
+        }
+
+        .app-header h2 { margin: 0; font-size: 16pt; font-weight: 700; }
+        .app-header h3 { margin: 2px 0; font-size: 13.5pt; font-weight: 600; }
+        .app-header p { margin: 2px 0 0; font-size: 11pt; }
+
+        .app-photo-box {
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 82px;
+            height: 100px;
+            border: 1px solid #000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 9.5pt;
+            overflow: hidden;
+            background: #f8fafc;
+        }
+
+        .app-photo-box img { width: 100%; height: 100%; object-fit: cover; }
+
+        .app-section { margin-bottom: 10px; }
+
+        .app-section-title {
+            font-weight: 700;
+            font-size: 12.5pt;
+            background: #f1f5f9;
+            padding: 2px 8px;
+            border-left: 4px solid #1e3a8a;
+            margin-bottom: 5px;
+        }
+
+        .app-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px 16px;
+            margin-bottom: 3px;
+            padding: 0 6px;
+        }
+
+        .app-field { font-size: 11.5pt; }
+        .app-field strong { font-weight: 600; }
+
+        .app-value {
+            border-bottom: 1px dotted #475569;
+            padding: 0 5px;
+            display: inline-block;
+            min-width: 55px;
+        }
+
+        .app-status-list {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2px 10px;
+            padding: 2px 8px;
+            font-size: 11pt;
+        }
+
+        .app-reason-box {
+            border: 1px solid #94a3b8;
+            border-radius: 4px;
+            padding: 6px 10px;
+            min-height: 48px;
+            margin: 3px 6px;
+            font-size: 11pt;
+        }
+
+        .dotted-line {
+            border-bottom: 1px dotted #64748b;
+            height: 24px;
+        }
+
+        .app-house-box {
+            text-align: center;
+            margin-top: 4px;
+            padding: 5px;
+            border: 1px dashed #64748b;
+            border-radius: 4px;
+        }
+
+        .app-house-box img {
+            max-width: 220px;
+            max-height: 120px;
+            object-fit: cover;
+            border-radius: 4px;
+        }
+
+        .app-signatures {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-top: 22px;
+            text-align: center;
+            font-size: 11pt;
+        }
+
+        .sig-line {
+            margin-top: 28px;
+            margin-bottom: 2px;
+        }
+
+        @media print {
+            body * { visibility: hidden; }
+            #printModal, #printModal * { visibility: visible; }
+            #printModal {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                padding: 0;
+                background: white;
+                overflow: visible;
+            }
+            .print-toolbar { display: none !important; }
+            .a4-paper {
+                box-shadow: none;
+                margin: 0;
+                width: 100%;
+                padding: 8mm 12mm;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>ระบบรับสมัครทุนการศึกษา</h1>
+    <p>โรงเรียนศรีสวัสดิ์วิทยาคารจังหวัดน่าน</p>
+</header>
+
+<div class="container">
+    <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('formTab', this)">📝 ลงทะเบียนสมัครทุน</button>
+        <button class="tab-btn" onclick="switchTab('listTab', this)">🔒 สำหรับครู: รายชื่อผู้สมัคร & ส่งออก Excel</button>
+    </div>
+
+    <!-- หน้าที่ 1: ฟอร์มสมัคร -->
+    <div id="formTab" class="card active">
+        <div id="successAlert" class="alert alert-success">
+            ✅ บันทึกข้อมูลการสมัครทุนการศึกษาเรียบร้อยแล้ว!
+        </div>
+
+        <form id="scholarshipForm">
+            <div class="form-section-title">1. ข้อมูลส่วนตัวนักเรียน</div>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>คำนำหน้า <span class="req">*</span></label>
+                    <select id="prefix" required>
+                        <option value="">-- เลือก --</option>
+                        <option value="เด็กชาย">เด็กชาย</option>
+                        <option value="เด็กหญิง">เด็กหญิง</option>
+                        <option value="นาย">นาย</option>
+                        <option value="นางสาว">นางสาว</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>ชื่อ - นามสกุล <span class="req">*</span></label>
+                    <input type="text" id="fullName" placeholder="เช่น รักเรียน ขยันยิ่ง" required>
+                </div>
+                <div class="form-group">
+                    <label>เลขประจำตัวนักเรียน <span class="req">*</span></label>
+                    <input type="text" id="studentId" placeholder="เช่น 12345" required>
+                </div>
+                <div class="form-group">
+                    <label>ระดับชั้น <span class="req">*</span></label>
+                    <select id="grade" required>
+                        <option value="">-- เลือกระดับชั้น --</option>
+                        <option value="ม.1">มัธยมศึกษาปีที่ 1</option>
+                        <option value="ม.2">มัธยมศึกษาปีที่ 2</option>
+                        <option value="ม.3">มัธยมศึกษาปีที่ 3</option>
+                        <option value="ม.4">มัธยมศึกษาปีที่ 4</option>
+                        <option value="ม.5">มัธยมศึกษาปีที่ 5</option>
+                        <option value="ม.6">มัธยมศึกษาปีที่ 6</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>ห้อง <span class="req">*</span></label>
+                    <input type="number" id="room" min="1" max="20" placeholder="เช่น 1" required>
+                </div>
+                <div class="form-group">
+                    <label>เกรดเฉลี่ยสะสม (GPAX) <span class="req">*</span></label>
+                    <input type="number" id="gpax" step="0.01" min="0" max="4" placeholder="เช่น 3.50" required>
+                </div>
+                <div class="form-group">
+                    <label>เบอร์โทรศัพท์นักเรียน <span class="req">*</span></label>
+                    <input type="tel" id="phone" placeholder="เช่น 081-234-5678" required>
+                </div>
+            </div>
+
+            <div class="form-section-title">2. ข้อมูลครอบครัวและผู้ปกครอง</div>
+
+            <div class="sub-section-title">สถานภาพครอบครัว <span style="color: var(--danger);">*</span></div>
+            <div class="status-grid">
+                <label class="status-option"><input type="radio" name="familyStatus" value="อยู่ร่วมกัน" required> อยู่ร่วมกัน</label>
+                <label class="status-option"><input type="radio" name="familyStatus" value="แยกกันอยู่"> แยกกันอยู่</label>
+                <label class="status-option"><input type="radio" name="familyStatus" value="หย่าร้าง"> หย่าร้าง</label>
+                <label class="status-option"><input type="radio" name="familyStatus" value="บิดามีครอบครัวใหม่"> บิดามีครอบครัวใหม่</label>
+                <label class="status-option"><input type="radio" name="familyStatus" value="มารดามีครอบครัวใหม่"> มารดามีครอบครัวใหม่</label>
+                <label class="status-option"><input type="radio" name="familyStatus" value="บิดาเสียชีวิต"> บิดาเสียชีวิต</label>
+                <label class="status-option"><input type="radio" name="familyStatus" value="มารดาเสียชีวิต"> มารดาเสียชีวิต</label>
+            </div>
+
+            <div class="sub-section-title">ข้อมูลส่วนบิดา</div>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>ชื่อ - นามสกุลบิดา <span class="req">*</span></label>
+                    <input type="text" id="fatherName" placeholder="ระบุชื่อ-นามสกุลบิดา (หรือขีด -)" required>
+                </div>
+                <div class="form-group">
+                    <label>อาชีพบิดา</label>
+                    <input type="text" id="fatherJob" placeholder="เช่น เกษตรกร, รับจ้าง">
+                </div>
+                <div class="form-group">
+                    <label>รายได้บิดาต่อเดือน (บาท)</label>
+                    <input type="number" id="fatherIncome" min="0" placeholder="เช่น 5000">
+                </div>
+                <div class="form-group">
+                    <label>เบอร์โทรศัพท์บิดา</label>
+                    <input type="tel" id="fatherPhone" placeholder="เช่น 08x-xxx-xxxx">
+                </div>
+            </div>
+
+            <div class="sub-section-title">ข้อมูลส่วนมารดา</div>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>ชื่อ - นามสกุลมารดา <span class="req">*</span></label>
+                    <input type="text" id="motherName" placeholder="ระบุชื่อ-นามสกุลมารดา (หรือขีด -)" required>
+                </div>
+                <div class="form-group">
+                    <label>อาชีพมารดา</label>
+                    <input type="text" id="motherJob" placeholder="เช่น เกษตรกร, ค้าขาย">
+                </div>
+                <div class="form-group">
+                    <label>รายได้มารดาต่อเดือน (บาท)</label>
+                    <input type="number" id="motherIncome" min="0" placeholder="เช่น 5000">
+                </div>
+                <div class="form-group">
+                    <label>เบอร์โทรศัพท์มารดา</label>
+                    <input type="tel" id="motherPhone" placeholder="เช่น 08x-xxx-xxxx">
+                </div>
+            </div>
+
+            <div class="sub-section-title">ข้อมูลผู้ปกครองที่ดูแลและรายได้รวมครอบครัว</div>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>ชื่อ - นามสกุลผู้ปกครอง (ที่ติดต่อได้) <span class="req">*</span></label>
+                    <input type="text" id="parentName" placeholder="ระบุชื่อผู้ปกครอง" required>
+                </div>
+                <div class="form-group">
+                    <label>อาชีพผู้ปกครอง <span class="req">*</span></label>
+                    <input type="text" id="parentJob" placeholder="เช่น เกษตรกร, รับจ้างทั่วไป" required>
+                </div>
+                <div class="form-group">
+                    <label>รายได้ครอบครัวรวมต่อเดือน (บาท) <span class="req">*</span></label>
+                    <input type="number" id="income" min="0" placeholder="เช่น 9000" required>
+                </div>
+                <div class="form-group">
+                    <label>จำนวนสมาชิกในครอบครัว (คน) <span class="req">*</span></label>
+                    <input type="number" id="familyMembers" min="1" placeholder="เช่น 4" required>
+                </div>
+            </div>
+
+            <div class="form-section-title">3. อัปโหลดรูปภาพประกอบการสมัคร</div>
+            <div class="upload-grid">
+                <div class="upload-box">
+                    <label>📷 รูปภาพนักเรียน (หน้าตรง) <span class="req">*</span></label>
+                    <input type="file" id="studentPhotoInput" accept="image/*" required>
+                    <img id="studentPhotoPreview" class="img-preview" alt="ตัวอย่างรูปนักเรียน">
+                </div>
+                <div class="upload-box">
+                    <label>🏠 รูปภาพบ้านของนักเรียน <span class="req">*</span></label>
+                    <input type="file" id="housePhotoInput" accept="image/*" required>
+                    <img id="housePhotoPreview" class="img-preview" alt="ตัวอย่างรูปบ้าน">
+                </div>
+            </div>
+
+            <div class="form-section-title">4. รายละเอียดการขอรับทุน</div>
+            <div class="form-grid">
+                <div class="form-group full">
+                    <label>ประเภททุนที่ต้องการสมัคร <span class="req">*</span></label>
+                    <select id="scholarshipType" required>
+                        <option value="">-- เลือกประเภททุน --</option>
+                        <option value="ทุนเรียนดี">ทุนเรียนดี</option>
+                        <option value="ทุนขาดแคลนทุนทรัพย์">ทุนขาดแคลนทุนทรัพย์</option>
+                        <option value="ทุนความสามารถพิเศษ (กีฬา/ดนตรี/วิชาการ)">ทุนความสามารถพิเศษ (กีฬา/ดนตรี/วิชาการ)</option>
+                        <option value="ทุนประพฤติดี จิตอาสา">ทุนประพฤติดี จิตอาสา</option>
+                    </select>
+                </div>
+                <div class="form-group full">
+                    <label>เหตุผลและความจำเป็นในการขอรับทุน <span class="req">*</span></label>
+                    <textarea id="reason" rows="3" placeholder="อธิบายเหตุผลหรือผลงานที่ภาคภูมิใจสั้นๆ..." required></textarea>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary">ยืนยันการส่งใบสมัครทุนการศึกษา</button>
+        </form>
+    </div>
+
+    <!-- หน้าที่ 2: สำหรับครู -->
+    <div id="listTab" class="card">
+        <div id="teacherLoginSection" class="login-box">
+            <div class="lock-icon">🔐</div>
+            <h2>สำหรับคุณครูผู้ดูแลระบบ</h2>
+            <p>กรุณากรอกรหัสผ่านเพื่อดูรายชื่อ พิมพ์ใบสมัคร และส่งออก Excel</p>
+            <form id="loginForm">
+                <div class="form-group">
+                    <input type="password" id="teacherPassword" placeholder="กรอกรหัสผ่านครู..." required style="text-align: center;">
+                </div>
+                <button type="submit" class="btn btn-primary" style="margin-top: 0.5rem;">เข้าสู่ระบบ</button>
+                <div id="loginError" class="login-error">❌ รหัสผ่านไม่ถูกต้อง กรุณาลองใหม่อีกครั้ง</div>
+            </form>
+        </div>
+
+        <div id="teacherDashboard" style="display: none;">
+            <div class="stats-bar">
+                <div class="stat-box">ผู้สมัครทั้งหมด: <span id="totalApplicants">0</span> คน</div>
+                <button class="btn btn-secondary" onclick="logoutTeacher()" style="padding: 0.6rem 1rem; font-size: 0.9rem;">🔒 ล็อกหน้านี้ / ออกจากระบบ</button>
+            </div>
+
+            <div class="toolbar">
+                <div class="search-box">
+                    <input type="text" id="searchInput" placeholder="ค้นหาชื่อ, เลขประจำตัว, ชั้น, สถานภาพ..." oninput="renderTable()">
+                </div>
+                <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                    <button class="btn btn-excel" onclick="exportToExcel()">📥 ดาวน์โหลด Excel (.xlsx)</button>
+                    <button class="btn btn-danger" onclick="clearAllData()" style="padding: 0.7rem 1rem; font-size: 0.95rem;">🗑️ ล้างข้อมูลทั้งหมด</button>
+                </div>
+            </div>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ลำดับ</th>
+                            <th>รูปนักเรียน</th>
+                            <th>รูปบ้าน</th>
+                            <th>เลขประจำตัว</th>
+                            <th>ชื่อ-นามสกุล</th>
+                            <th>ชั้น/ห้อง</th>
+                            <th>GPAX</th>
+                            <th>สถานภาพครอบครัว</th>
+                            <th>รายได้รวม</th>
+                            <th>ประเภททุน</th>
+                            <th>จัดการ</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal ดูรูปภาพขนาดใหญ่ -->
+<div id="imageModal" class="modal" onclick="closeModal()">
+    <span class="modal-close">&times;</span>
+    <img id="modalImg" src="" alt="รูปภาพขนาดใหญ่">
+</div>
+
+<!-- Modal แสดงใบสมัครขนาด A4 สำหรับพิมพ์ / บันทึก PDF -->
+<div id="printModal" class="print-modal">
+    <div class="print-toolbar">
+        <button class="btn btn-excel" onclick="window.print()">🖨️ สั่งพิมพ์ / บันทึกเป็น PDF</button>
+        <button class="btn btn-secondary" onclick="closePrintModal()">✖ ปิดหน้าต่าง</button>
+    </div>
+    <div id="applicationPaper" class="a4-paper"></div>
+</div>
+
+<footer>
+    ระบบรับสมัครทุนการศึกษา โรงเรียนศรีสวัสดิ์วิทยาคารจังหวัดน่าน
+</footer>
+
+<script>
+    const ADMIN_PASSWORD = 'sw2026';
+    const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwDiODImQp3ZP4ivMALALvtjLKg-EgVyONmmD52NnD3hvcCoI3mo5myQNaLMbOUf1Ge_g/exec';
+    const STORAGE_KEY = 'sw_nan_scholarship_data_v3';
+    let applicants = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+    let isTeacherLoggedIn = false;
+
+    let studentPhotoData = '';
+    let housePhotoData = '';
+
+    function compressAndPreview(inputElement, previewId, callback) {
+        const file = inputElement.files[0];
+        if (!file) {
+            document.getElementById(previewId).style.display = 'none';
+            callback('');
+            return;
+        }
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const img = new Image();
+            img.onload = function() {
+                const canvas = document.createElement('canvas');
+                const MAX_WIDTH = 600;
+                const scaleSize = img.width > MAX_WIDTH ? MAX_WIDTH / img.width : 1;
+                canvas.width = img.width * scaleSize;
+                canvas.height = img.height * scaleSize;
+                const ctx = canvas.getContext('2d');
+                ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.7);
+                const preview = document.getElementById(previewId);
+                preview.src = compressedDataUrl;
+                preview.style.display = 'block';
+                callback(compressedDataUrl);
+            };
+            img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+    }
+
+    document.getElementById('studentPhotoInput').addEventListener('change', function() {
+        compressAndPreview(this, 'studentPhotoPreview', data => studentPhotoData = data);
+    });
+
+    document.getElementById('housePhotoInput').addEventListener('change', function() {
+        compressAndPreview(this, 'housePhotoPreview', data => housePhotoData = data);
+    });
+
+    function openModal(src) {
+        if (!src) return;
+        document.getElementById('modalImg').src = src;
+        document.getElementById('imageModal').style.display = 'flex';
+    }
+
+    function closeModal() {
+        document.getElementById('imageModal').style.display = 'none';
+    }
+
+    function switchTab(tabId, btnElement) {
+        document.querySelectorAll('.card').forEach(c => c.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.getElementById(tabId).classList.add('active');
+        btnElement.classList.add('active');
+        if (tabId === 'listTab') checkTeacherAccess();
+    }
+
+    function checkTeacherAccess() {
+        const loginSection = document.getElementById('teacherLoginSection');
+        const dashboard = document.getElementById('teacherDashboard');
+        if (isTeacherLoggedIn) {
+            loginSection.style.display = 'none';
+            dashboard.style.display = 'block';
+            renderTable();
+        } else {
+            loginSection.style.display = 'block';
+            dashboard.style.display = 'none';
+            document.getElementById('loginError').style.display = 'none';
+            document.getElementById('teacherPassword').value = '';
+        }
+    }
+
+    document.getElementById('loginForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        if (document.getElementById('teacherPassword').value === ADMIN_PASSWORD) {
+            isTeacherLoggedIn = true;
+            checkTeacherAccess();
+        } else {
+            document.getElementById('loginError').style.display = 'block';
+        }
+    });
+
+    function logoutTeacher() {
+        isTeacherLoggedIn = false;
+        checkTeacherAccess();
+    }
+
+    document.getElementById('scholarshipForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const now = new Date();
+        const dateStr = now.toLocaleDateString('th-TH', {
+            year: 'numeric', month: 'long', day: 'numeric',
+            hour: '2-digit', minute: '2-digit'
+        });
+        const selectedStatus = document.querySelector('input[name="familyStatus"]:checked');
+
+        const newApplicant = {
+            id: Date.now(),
+            date: dateStr,
+            studentId: document.getElementById('studentId').value.trim(),
+            fullName: document.getElementById('prefix').value + document.getElementById('fullName').value.trim(),
+            classRoom: document.getElementById('grade').value + '/' + document.getElementById('room').value.trim(),
+            gpax: document.getElementById('gpax').value,
+            phone: document.getElementById('phone').value.trim(),
+            familyStatus: selectedStatus ? selectedStatus.value : '-',
+            fatherName: document.getElementById('fatherName').value.trim(),
+            fatherJob: document.getElementById('fatherJob').value.trim() || '-',
+            fatherIncome: document.getElementById('fatherIncome').value ? Number(document.getElementById('fatherIncome').value) : 0,
+            fatherPhone: document.getElementById('fatherPhone').value.trim() || '-',
+            motherName: document.getElementById('motherName').value.trim(),
+            motherJob: document.getElementById('motherJob').value.trim() || '-',
+            motherIncome: document.getElementById('motherIncome').value ? Number(document.getElementById('motherIncome').value) : 0,
+            motherPhone: document.getElementById('motherPhone').value.trim() || '-',
+            parentName: document.getElementById('parentName').value.trim(),
+            parentJob: document.getElementById('parentJob').value.trim(),
+            income: Number(document.getElementById('income').value),
+            familyMembers: Number(document.getElementById('familyMembers').value),
+            studentPhoto: studentPhotoData,
+            housePhoto: housePhotoData,
+            scholarshipType: document.getElementById('scholarshipType').value,
+            reason: document.getElementById('reason').value.trim()
+        };
+
+        try {
+            applicants.push(newApplicant);
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(applicants));
+        } catch (err) {
+            applicants.pop();
+            alert('พื้นที่เก็บข้อมูลในเบราว์เซอร์เต็มแล้ว กรุณาล้างข้อมูลเก่าบางส่วนหรือเชื่อมต่อ Google Drive/Sheets');
+            return;
+        }
+	// ส่งข้อมูลและรูปภาพไปเก็บที่ Google Drive & Google Sheets
+	fetch(GOOGLE_SCRIPT_URL, {
+    	    method: 'POST',
+    	    mode: 'no-cors',
+    	    headers: { 'Content-Type': 'application/json' },
+    	    body: JSON.stringify(newApplicant)
+	}).catch(err => console.error('ส่งข้อมูลไม่สำเร็จ:', err));
+        this.reset();
+        studentPhotoData = '';
+        housePhotoData = '';
+        document.getElementById('studentPhotoPreview').style.display = 'none';
+        document.getElementById('housePhotoPreview').style.display = 'none';
+
+        const alertBox = document.getElementById('successAlert');
+        alertBox.style.display = 'block';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        setTimeout(() => { alertBox.style.display = 'none'; }, 4000);
+    });
+
+    function renderTable() {
+        document.getElementById('totalApplicants').textContent = applicants.length;
+        const tbody = document.getElementById('tableBody');
+        const keyword = document.getElementById('searchInput').value.toLowerCase().trim();
+
+        const filtered = applicants.filter(item =>
+            item.fullName.toLowerCase().includes(keyword) ||
+            item.studentId.toLowerCase().includes(keyword) ||
+            item.classRoom.toLowerCase().includes(keyword) ||
+            item.familyStatus.toLowerCase().includes(keyword) ||
+            item.scholarshipType.toLowerCase().includes(keyword)
+        );
+
+        if (filtered.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="11" class="empty-state">ยังไม่มีข้อมูลผู้สมัคร</td></tr>`;
+            return;
+        }
+
+        tbody.innerHTML = filtered.map((item, index) => `
+            <tr>
+                <td>${index + 1}</td>
+                <td>${item.studentPhoto ? `<img src="${item.studentPhoto}" class="thumb" onclick="openModal('${item.studentPhoto}')">` : '-'}</td>
+                <td>${item.housePhoto ? `<img src="${item.housePhoto}" class="thumb" onclick="openModal('${item.housePhoto}')">` : '-'}</td>
+                <td>${item.studentId}</td>
+                <td><strong>${item.fullName}</strong></td>
+                <td>${item.classRoom}</td>
+                <td>${item.gpax}</td>
+                <td>${item.familyStatus}</td>
+                <td>${item.income.toLocaleString('th-TH')} บ.</td>
+                <td>${item.scholarshipType}</td>
+                <td>
+                    <div style="display:flex; gap:4px;">
+                        <button class="btn btn-print" onclick="viewApplicationForm(${item.id})">🖨️ ใบสมัคร</button>
+                        <button class="btn btn-danger" onclick="deleteApplicant(${item.id})">ลบ</button>
+                    </div>
+                </td>
+            </tr>
+        `).join('');
+    }
+
+    // สร้างหน้าใบสมัคร A4 (มีช่องความคิดเห็นครูที่ปรึกษาสำหรับเขียนด้วยลายมือ)
+    function viewApplicationForm(id) {
+        if (!isTeacherLoggedIn) return;
+        const item = applicants.find(a => a.id === id);
+        if (!item) return;
+
+        const statuses = ['อยู่ร่วมกัน', 'แยกกันอยู่', 'หย่าร้าง', 'บิดามีครอบครัวใหม่', 'มารดามีครอบครัวใหม่', 'บิดาเสียชีวิต', 'มารดาเสียชีวิต'];
+        const statusHtml = statuses.map(st =>
+            `<div>${item.familyStatus === st ? '☑' : '☐'} ${st}</div>`
+        ).join('');
+
+        document.getElementById('applicationPaper').innerHTML = `
+            <div class="app-header">
+                <h2>ใบสมัครขอรับทุนการศึกษา</h2>
+                <h3>โรงเรียนศรีสวัสดิ์วิทยาคารจังหวัดน่าน</h3>
+                <p>วันที่ยื่นใบสมัคร: ${item.date}</p>
+                <div class="app-photo-box">
+                    ${item.studentPhoto ? `<img src="${item.studentPhoto}" alt="รูปนักเรียน">` : 'รูปถ่ายนักเรียน'}
+                </div>
+            </div>
+
+            <div class="app-section">
+                <div class="app-section-title">ส่วนที่ 1: ข้อมูลส่วนตัวนักเรียน</div>
+                <div class="app-row">
+                    <div class="app-field"><strong>ชื่อ-นามสกุล:</strong> <span class="app-value" style="min-width:180px;">${item.fullName}</span></div>
+                    <div class="app-field"><strong>เลขประจำตัวนักเรียน:</strong> <span class="app-value">${item.studentId}</span></div>
+                </div>
+                <div class="app-row">
+                    <div class="app-field"><strong>ระดับชั้น/ห้อง:</strong> <span class="app-value">${item.classRoom}</span></div>
+                    <div class="app-field"><strong>เกรดเฉลี่ยสะสม (GPAX):</strong> <span class="app-value">${item.gpax}</span></div>
+                    <div class="app-field"><strong>เบอร์โทรศัพท์:</strong> <span class="app-value">${item.phone}</span></div>
+                </div>
+            </div>
+
+            <div class="app-section">
+                <div class="app-section-title">ส่วนที่ 2: ข้อมูลครอบครัวและผู้ปกครอง</div>
+                <div class="app-field" style="padding: 0 6px;"><strong>สถานภาพครอบครัว:</strong></div>
+                <div class="app-status-list">${statusHtml}</div>
+
+                <div class="app-row" style="margin-top:4px;">
+                    <div class="app-field"><strong>ชื่อบิดา:</strong> <span class="app-value" style="min-width:155px;">${item.fatherName}</span></div>
+                    <div class="app-field"><strong>อาชีพ:</strong> <span class="app-value">${item.fatherJob}</span></div>
+                    <div class="app-field"><strong>รายได้:</strong> <span class="app-value">${item.fatherIncome.toLocaleString('th-TH')}</span> บ./เดือน</div>
+                </div>
+                <div class="app-row">
+                    <div class="app-field"><strong>ชื่อมารดา:</strong> <span class="app-value" style="min-width:150px;">${item.motherName}</span></div>
+                    <div class="app-field"><strong>อาชีพ:</strong> <span class="app-value">${item.motherJob}</span></div>
+                    <div class="app-field"><strong>รายได้:</strong> <span class="app-value">${item.motherIncome.toLocaleString('th-TH')}</span> บ./เดือน</div>
+                </div>
+                <div class="app-row">
+                    <div class="app-field"><strong>ผู้ปกครองที่ติดต่อได้:</strong> <span class="app-value" style="min-width:145px;">${item.parentName}</span></div>
+                    <div class="app-field"><strong>รายได้รวม:</strong> <span class="app-value">${item.income.toLocaleString('th-TH')}</span> บ./เดือน</div>
+                    <div class="app-field"><strong>สมาชิก:</strong> <span class="app-value">${item.familyMembers}</span> คน</div>
+                </div>
+            </div>
+
+            <div class="app-section">
+                <div class="app-section-title">ส่วนที่ 3: รายละเอียดการขอรับทุนการศึกษา</div>
+                <div class="app-row">
+                    <div class="app-field"><strong>ประเภททุนที่สมัคร:</strong> <span class="app-value" style="min-width:220px;">${item.scholarshipType}</span></div>
+                </div>
+                <div class="app-field" style="padding: 0 6px;"><strong>เหตุผลและความจำเป็นในการขอรับทุน:</strong></div>
+                <div class="app-reason-box">${item.reason}</div>
+            </div>
+
+            <div class="app-section">
+                <div class="app-section-title">ส่วนที่ 4: รูปภาพสภาพบ้านพักอาศัย</div>
+                <div class="app-house-box">
+                    ${item.housePhoto ? `<img src="${item.housePhoto}" alt="รูปบ้านนักเรียน">` : '<p style="margin:15px 0;">ไม่มีรูปภาพบ้านแนบมา</p>'}
+                </div>
+            </div>
+
+            <div class="app-section">
+                <div class="app-section-title">ส่วนที่ 5: ความคิดเห็นของครูที่ปรึกษา</div>
+                <div class="app-reason-box">
+                    <div class="dotted-line"></div>
+                    <div class="dotted-line"></div>
+                    <div class="dotted-line"></div>
+                </div>
+            </div>
+
+            <div class="app-signatures">
+                <div>
+                    <div class="sig-line">ลงชื่อ .......................................</div>
+                    <div>(${item.fullName})</div>
+                    <div>นักเรียนผู้สมัคร</div>
+                </div>
+                <div>
+                    <div class="sig-line">ลงชื่อ .......................................</div>
+                    <div>(${item.parentName})</div>
+                    <div>ผู้ปกครอง</div>
+                </div>
+                <div>
+                    <div class="sig-line">ลงชื่อ .......................................</div>
+                    <div>(.......................................)</div>
+                    <div>ครูที่ปรึกษา</div>
+                </div>
+            </div>
+        `;
+
+        document.getElementById('printModal').style.display = 'block';
+    }
+
+    function closePrintModal() {
+        document.getElementById('printModal').style.display = 'none';
+    }
+
+    function deleteApplicant(id) {
+        if (!isTeacherLoggedIn) return;
+        if (confirm('ต้องการลบรายชื่อผู้สมัครนี้ใช่หรือไม่?')) {
+            applicants = applicants.filter(item => item.id !== id);
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(applicants));
+            renderTable();
+        }
+    }
+
+    function clearAllData() {
+        if (!isTeacherLoggedIn || applicants.length === 0) return;
+        if (confirm('คุณแน่ใจหรือไม่ที่จะล้างข้อมูลผู้สมัครทั้งหมด? (ไม่สามารถกู้คืนได้)')) {
+            applicants = [];
+            localStorage.removeItem(STORAGE_KEY);
+            renderTable();
+        }
+    }
+
+    function exportToExcel() {
+        if (!isTeacherLoggedIn) return;
+        if (applicants.length === 0) {
+            alert('ยังไม่มีข้อมูลผู้สมัครสำหรับส่งออกเป็น Excel');
+            return;
+        }
+        const excelData = applicants.map((item, index) => ({
+            'ลำดับ': index + 1,
+            'วันที่-เวลาสมัคร': item.date,
+            'เลขประจำตัวนักเรียน': item.studentId,
+            'ชื่อ-นามสกุล': item.fullName,
+            'ระดับชั้น/ห้อง': item.classRoom,
+            'เกรดเฉลี่ย (GPAX)': item.gpax,
+            'เบอร์โทรศัพท์นักเรียน': item.phone,
+            'สถานภาพครอบครัว': item.familyStatus,
+            'ชื่อ-นามสกุลบิดา': item.fatherName,
+            'อาชีพบิดา': item.fatherJob,
+            'รายได้บิดา/เดือน (บาท)': item.fatherIncome,
+            'เบอร์โทรบิดา': item.fatherPhone,
+            'ชื่อ-นามสกุลมารดา': item.motherName,
+            'อาชีพมารดา': item.motherJob,
+            'รายได้มารดา/เดือน (บาท)': item.motherIncome,
+            'เบอร์โทรมารดา': item.motherPhone,
+            'ชื่อผู้ปกครองที่ติดต่อได้': item.parentName,
+            'อาชีพผู้ปกครอง': item.parentJob,
+            'รายได้ครอบครัวรวม/เดือน (บาท)': item.income,
+            'จำนวนสมาชิกในครอบครัว (คน)': item.familyMembers,
+            'แนบรูปนักเรียน': item.studentPhoto ? 'มีรูปภาพ' : 'ไม่มี',
+            'แนบรูปบ้าน': item.housePhoto ? 'มีรูปภาพ' : 'ไม่มี',
+            'ประเภททุนที่สมัคร': item.scholarshipType,
+            'เหตุผลและความจำเป็น': item.reason
+        }));
+
+        const worksheet = XLSX.utils.json_to_sheet(excelData);
+        const workbook = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(workbook, worksheet, 'รายชื่อผู้สมัครทุน');
+        const today = new Date().toISOString().slice(0, 10);
+        XLSX.writeFile(workbook, `รายชื่อผู้สมัครทุน_ศรีสวัสดิ์วิทยาคาร_${today}.xlsx`);
+    }
+</script>
+</body>
+</html>
